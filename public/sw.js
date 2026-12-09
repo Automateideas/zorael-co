@@ -3,7 +3,7 @@
  */
 // Bumping VERSION purges every previous cache on activate — required whenever
 // the caching rules change, so clients drop entries the old rules poisoned.
-const VERSION = "zorael-v2";
+const VERSION = "zorael-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 const OFFLINE_URL = "/offline";
@@ -60,6 +60,15 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+/** Files whose URL changes whenever their content does. */
+function isImmutableAsset(url) {
+  return (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/") ||
+    /\.(?:woff2?|ttf|otf|svg|png|jpe?g|webp|avif|ico)$/.test(url.pathname)
+  );
+}
+
 function isPrivate(url) {
   return PRIVATE.some((p) => url.pathname.startsWith(p));
 }
@@ -89,8 +98,28 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Same-origin assets: cache-first, but only ever store a good response.
   if (url.origin === self.location.origin) {
+    // RSC payloads (client-side navigation / prefetch) carry live page data —
+    // banners, product images, prices. Caching them cache-first pinned every
+    // visitor to whatever the page looked like on their first visit, so admin
+    // edits never appeared. Let the network (and Next's own cache) handle them.
+    if (request.headers.get("RSC") || url.searchParams.has("_rsc")) return;
+
+    // Only build-hashed / static files are safe for cache-first. Anything else
+    // same-origin (e.g. /_next/image, route handlers) is network-first.
+    if (!isImmutableAsset(url)) {
+      event.respondWith(
+        fetch(request)
+          .then((response) => {
+            putIfCacheable(request, response);
+            return response;
+          })
+          .catch(async () => (await caches.match(request)) || Response.error()),
+      );
+      return;
+    }
+
+    // Immutable assets: cache-first, but only ever store a good response.
     event.respondWith(
       caches.match(request).then(
         (cached) =>

@@ -153,18 +153,18 @@ export function SlotEditor({ slot }: { slot: Slot }) {
           );
         })}
 
-        {(slot.multiple || images.length === 0) && (
-          <button
-            type="button"
-            onClick={() => setPickerOpen(true)}
-            className="flex h-24 w-32 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border text-charcoal/40 transition-colors hover:border-charcoal/40 hover:text-charcoal/60"
-          >
-            <Images className="size-5" strokeWidth={1.5} />
-            <span className="text-[10px]">
-              {slot.multiple ? "Add image" : "Choose"}
-            </span>
-          </button>
-        )}
+        {/* Single-image slots keep this visible too: picking a new image
+            replaces the current one, so there is no need to remove it first. */}
+        <button
+          type="button"
+          onClick={() => setPickerOpen(true)}
+          className="flex h-24 w-32 flex-col items-center justify-center gap-1 rounded-md border-2 border-dashed border-border text-charcoal/40 transition-colors hover:border-charcoal/40 hover:text-charcoal/60"
+        >
+          <Images className="size-5" strokeWidth={1.5} />
+          <span className="text-[10px]">
+            {slot.multiple ? "Add image" : images.length > 0 ? "Replace" : "Choose"}
+          </span>
+        </button>
       </div>
 
       {notice && (

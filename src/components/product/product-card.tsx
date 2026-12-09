@@ -23,26 +23,70 @@ export function ProductCard({
 }) {
   const images = product.images.length ? product.images : [""];
   const count = images.length;
+  // `index` is the image asked for; `shown` is the one on screen. The current
+  // image stays visible until the next one has actually loaded, so stepping
+  // through never flashes an empty card.
   const [index, setIndex] = useState(0);
+  const [shown, setShown] = useState(0);
+  // Images mounted so far. They stay mounted, so stepping back is instant.
+  const [mounted, setMounted] = useState<number[]>([0]);
+  const [loaded, setLoaded] = useState<number[]>([]);
+
+  const mount = (...idx: number[]) =>
+    setMounted((prev) => {
+      const add = idx.filter((i) => i >= 0 && i < count && !prev.includes(i));
+      return add.length ? [...prev, ...add] : prev;
+    });
+
+  /** Warm the next image as soon as the visitor shows intent. */
+  const preload = () => {
+    if (count > 1) mount(index + 1);
+  };
 
   const step = (e: React.MouseEvent, dir: number) => {
     e.preventDefault();
-    setIndex((i) => Math.max(0, Math.min(i + dir, count - 1)));
+    const next = Math.max(0, Math.min(index + dir, count - 1));
+    if (next === index) return;
+    setIndex(next);
+    mount(next, next + dir);
+    if (loaded.includes(next)) setShown(next);
   };
+
+  const onSettled = (i: number) => {
+    setLoaded((prev) => (prev.includes(i) ? prev : [...prev, i]));
+    if (i === index) setShown(i);
+  };
+
+  const imageSizes = sizes ?? "(max-width:640px) 50vw, (max-width:1024px) 33vw, 20vw";
 
   return (
     <article className="group">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-md">
-        <Media
-          key={index}
-          src={images[index]}
-          alt={product.name}
-          label={product.name}
-          priority={priority && index === 0}
-          sizes={sizes ?? "(max-width:640px) 50vw, (max-width:1024px) 33vw, 20vw"}
-          className="h-full w-full"
-          imgClassName="transition-opacity duration-500 ease-out group-hover:opacity-90"
-        />
+      <div
+        className="relative aspect-[4/5] overflow-hidden rounded-md bg-cream"
+        onPointerEnter={preload}
+        onFocus={preload}
+      >
+        {mounted.map((i) => (
+          <div
+            key={i}
+            aria-hidden={i !== shown}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+              i === shown ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <Media
+              src={images[i]}
+              alt={i === shown ? product.name : ""}
+              label={product.name}
+              priority={priority && i === 0}
+              sizes={imageSizes}
+              className="h-full w-full"
+              imgClassName="transition-opacity duration-500 ease-out group-hover:opacity-90"
+              onSettled={() => onSettled(i)}
+            />
+          </div>
+        ))}
 
         {/* Click target — kept out of the button stack so controls stay valid. */}
         <Link

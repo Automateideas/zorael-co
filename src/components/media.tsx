@@ -22,6 +22,8 @@ type MediaProps = {
    * overflow; use it only for decorative/editorial banners.
    */
   fit?: "contain" | "cover";
+  /** Called once the image has loaded, or has failed and fallen back. */
+  onSettled?: () => void;
 };
 
 /**
@@ -41,6 +43,7 @@ export function Media({
   className,
   imgClassName,
   fit = "contain",
+  onSettled,
 }: MediaProps) {
   // Tracking which src failed (rather than a boolean) means a new src clears
   // the failure on its own — one transient error cannot pin the placeholder
@@ -75,7 +78,11 @@ export function Media({
           sizes={sizes}
           priority={priority}
           className={cn(fit === "cover" ? "object-cover" : "object-contain", imgClassName)}
-          onError={() => setFailedSrc(src)}
+          onLoad={onSettled}
+          onError={() => {
+            setFailedSrc(src);
+            onSettled?.();
+          }}
         />
       ) : (
         <Image
@@ -86,7 +93,11 @@ export function Media({
           sizes={sizes}
           priority={priority}
           className={cn("h-auto w-full", fit === "cover" ? "object-cover" : "object-contain", imgClassName)}
-          onError={() => setFailedSrc(src)}
+          onLoad={onSettled}
+          onError={() => {
+            setFailedSrc(src);
+            onSettled?.();
+          }}
         />
       )}
     </div>

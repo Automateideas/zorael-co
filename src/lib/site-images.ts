@@ -56,6 +56,18 @@ export const IMAGE_SLOTS = {
     multiple: false,
     defaults: [img(PHOTO.jewelleryFlat, 700, 900)],
   },
+  "feature-accessories": {
+    label: "Feature — Accessories",
+    hint: "Portrait image beside “The finishing touch.” on the homepage.",
+    multiple: false,
+    defaults: [img(PHOTO.necklaceGold, 1000, 1250)],
+  },
+  "feature-brand-collection": {
+    label: "Feature — Brand Collection",
+    hint: "Portrait image beside “Curated edits for every story.” on the homepage.",
+    multiple: false,
+    defaults: [img(PHOTO.handbagHero, 1000, 1250)],
+  },
   "about-hero": {
     label: "About — Hero",
     hint: "Wide banner at the top of the About page.",
