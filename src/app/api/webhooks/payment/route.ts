@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { queueOrderToSheet } from "@/lib/order-sheet";
 import { getGateway } from "@/lib/payments";
 import { getOrderStore } from "@/lib/orders/store";
 import { decrementStock } from "@/lib/inventory";
@@ -34,10 +35,14 @@ export async function POST(request: Request) {
           : result.status === "failed"
             ? "failed"
             : "pending";
-      await store.update(order.id, {
+      const updated = await store.update(order.id, {
         status,
         providerPaymentId: result.providerPaymentId ?? order.providerPaymentId,
       }, "webhook");
+
+      if (status === "paid" && previousStatus !== "paid") {
+        queueOrderToSheet(updated);
+      }
 
       // Decrement stock when an order transitions to "paid" for the first time.
       // COD orders already decremented at placement; online payments decrement here.

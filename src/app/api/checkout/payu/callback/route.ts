@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { queueOrderToSheet } from "@/lib/order-sheet";
 import { revalidatePath } from "next/cache";
 import { getGateway } from "@/lib/payments";
 import { getOrderStore } from "@/lib/orders/store";
@@ -75,7 +76,7 @@ export async function POST(request: Request) {
   }
 
   const previousStatus = order.status;
-  await store.update(
+  const paidOrder = await store.update(
     txnid,
     {
       status: "paid",
@@ -83,6 +84,8 @@ export async function POST(request: Request) {
     },
     "payu-callback",
   );
+
+  if (previousStatus !== "paid") queueOrderToSheet(paidOrder);
 
   // The status just changed to paid — refresh the customer order history.
   revalidatePath("/account/orders");

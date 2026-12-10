@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { queueOrderToSheet } from "@/lib/order-sheet";
 import { getGateway } from "@/lib/payments";
 import { getOrderStore } from "@/lib/orders/store";
 import { decrementStock } from "@/lib/inventory";
@@ -74,6 +75,8 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  if (previousStatus !== "paid") queueOrderToSheet(updated);
 
   // Decrement stock on first successful verification (not COD — already done).
   if (previousStatus !== "paid" && order.method !== "cod") {

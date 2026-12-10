@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { queueOrderToSheet } from "@/lib/order-sheet";
 import { revalidatePath } from "next/cache";
 import { getGateway } from "@/lib/payments";
 import { priceCart, type CartLineInput } from "@/lib/pricing";
@@ -119,6 +120,7 @@ export async function POST(request: Request) {
       userId: session.userId,
     });
     if (cart.couponCode) await recordRedemption(cart.couponCode);
+    queueOrderToSheet(order);
   // Drop any cached "no orders yet" so the customer sees this one immediately.
   revalidatePath("/account/orders");
     return NextResponse.json({
