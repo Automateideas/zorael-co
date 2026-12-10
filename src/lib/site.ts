@@ -12,6 +12,39 @@ export const SITE = {
   url: "https://zoraelandco.com",
 } as const;
 
+export type PostalAddress = {
+  streetAddress: string;
+  addressLocality: string;
+  addressRegion: string;
+  postalCode: string;
+  /** ISO 3166-1 alpha-2, e.g. "IN". */
+  addressCountry: string;
+};
+
+/**
+ * Public business contact details. These feed the Organization schema, the
+ * contact page, llms.txt and the Markdown homepage, so agents can answer
+ * "how do I reach you / where are you" without guessing. Leave a field null
+ * rather than inventing one: null fields are simply omitted everywhere.
+ */
+export const BUSINESS: {
+  email: string;
+  /** E.164, e.g. "+919876543210". */
+  telephone: string | null;
+  address: PostalAddress | null;
+} = {
+  email: "hello@zoraelandco.com",
+  telephone: null,
+  address: null,
+};
+
+export function formatAddress(a: PostalAddress): string {
+  return [a.streetAddress, a.addressLocality, `${a.addressRegion} ${a.postalCode}`, a.addressCountry]
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(", ");
+}
+
 /** Desktop primary navigation. */
 export const desktopNav = [
   { label: "Home", href: "/" },

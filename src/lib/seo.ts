@@ -1,4 +1,4 @@
-import { SITE } from "./site";
+import { BUSINESS, SITE } from "./site";
 import type { Product } from "./types";
 
 const base = SITE.url.replace(/\/+$/, "");
@@ -18,14 +18,18 @@ function plain(text: string): string {
 }
 
 export function organizationSchema() {
+  const { telephone, address } = BUSINESS;
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${base}/#organization`,
     name: SITE.name,
     url: base,
     logo: abs("/logo.png"),
     description: SITE.description,
-    email: "hello@zoraelandco.com",
+    email: BUSINESS.email,
+    ...(telephone ? { telephone } : {}),
+    ...(address ? { address: { "@type": "PostalAddress", ...address } } : {}),
     sameAs: [
       "https://www.instagram.com/zoraelandco",
       "https://www.facebook.com/people/%F0%9D%90%99%F0%9D%90%8E%F0%9D%90%91%F0%9D%90%80%F0%9D%90%84%F0%9D%90%8B-%F0%9D%90%82%F0%9D%90%8E/61594008151198/",
@@ -33,7 +37,8 @@ export function organizationSchema() {
     ],
     contactPoint: {
       "@type": "ContactPoint",
-      email: "hello@zoraelandco.com",
+      email: BUSINESS.email,
+      ...(BUSINESS.telephone ? { telephone: BUSINESS.telephone } : {}),
       contactType: "customer service",
       availableLanguage: ["English", "Hindi"],
     },

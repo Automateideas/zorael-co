@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE } from "@/lib/site";
+import { BUSINESS, SITE } from "@/lib/site";
 import { JsonLd } from "@/components/seo/json-ld";
 import { organizationSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -51,6 +51,36 @@ export default function ContactPage() {
               We aim to respond within 24&ndash;48 hours.
             </p>
           </section>
+
+          {BUSINESS.telephone && (
+            <section>
+              <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">
+                Telephone
+              </h2>
+              <p className="mt-3">
+                <a
+                  href={`tel:${BUSINESS.telephone.replace(/\s+/g, "")}`}
+                  className="text-sm underline underline-offset-4 transition-colors hover:text-gold"
+                >
+                  {BUSINESS.telephone}
+                </a>
+              </p>
+            </section>
+          )}
+
+          {BUSINESS.address && (
+            <section>
+              <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">
+                Address
+              </h2>
+              <address className="mt-3 text-sm not-italic leading-relaxed text-charcoal/70">
+                {BUSINESS.address.streetAddress}
+                <br />
+                {BUSINESS.address.addressLocality}, {BUSINESS.address.addressRegion}{" "}
+                {BUSINESS.address.postalCode}
+              </address>
+            </section>
+          )}
 
           <section>
             <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-charcoal/50">
