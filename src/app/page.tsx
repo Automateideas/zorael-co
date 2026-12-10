@@ -6,15 +6,25 @@ import { FeatureSplit } from "@/components/home/feature-split";
 import { BrandStory } from "@/components/home/brand-story";
 import { TrustBar } from "@/components/home/trust-bar";
 import { getSiteImages } from "@/lib/site-images";
+import { getNewArrivals } from "@/lib/catalog";
 import { JsonLd } from "@/components/seo/json-ld";
-import { organizationSchema, websiteSchema } from "@/lib/seo";
+import { organizationSchema, websiteSchema, itemListSchema } from "@/lib/seo";
 
 export default async function Home() {
-  const siteImages = await getSiteImages();
+  const [siteImages, featured] = await Promise.all([
+    getSiteImages(),
+    getNewArrivals(6).catch(() => []),
+  ]);
 
   return (
     <>
-      <JsonLd data={[organizationSchema(), websiteSchema()]} />
+      <JsonLd
+        data={[
+          organizationSchema(),
+          websiteSchema(),
+          ...(featured.length > 0 ? [itemListSchema(featured)] : []),
+        ]}
+      />
       <Hero images={siteImages.hero} />
       <FeaturedCategories
         images={{

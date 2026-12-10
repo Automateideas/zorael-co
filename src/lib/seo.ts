@@ -25,6 +25,18 @@ export function organizationSchema() {
     url: base,
     logo: abs("/logo.png"),
     description: SITE.description,
+    email: "hello@zoraelandco.com",
+    sameAs: [
+      "https://www.instagram.com/zoraelandco",
+      "https://www.facebook.com/people/%F0%9D%90%99%F0%9D%90%8E%F0%9D%90%91%F0%9D%90%80%F0%9D%90%84%F0%9D%90%8B-%F0%9D%90%82%F0%9D%90%8E/61594008151198/",
+      "https://www.youtube.com/@zoraelandco",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: "hello@zoraelandco.com",
+      contactType: "customer service",
+      availableLanguage: ["English", "Hindi"],
+    },
   };
 }
 
@@ -84,6 +96,31 @@ export function productSchema(product: Product) {
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
     },
+  };
+}
+
+export function itemListSchema(products: Product[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Featured Products",
+    numberOfItems: products.length,
+    itemListElement: products.map((p, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Product",
+        name: p.name,
+        url: abs(`/shop/${p.slug}`),
+        image: p.images[0] ? abs(p.images[0]) : undefined,
+        offers: {
+          "@type": "Offer",
+          priceCurrency: p.currency,
+          price: p.price,
+          availability: "https://schema.org/InStock",
+        },
+      },
+    })),
   };
 }
 

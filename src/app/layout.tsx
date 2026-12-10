@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { WebMcpRegister } from "@/components/web-mcp-register";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -38,6 +39,7 @@ export const metadata: Metadata = {
   description: SITE.description,
   applicationName: SITE.name,
   manifest: "/manifest.webmanifest",
+  alternates: { canonical: "/" },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
@@ -95,6 +97,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </AuthProvider>
         )}
         <ServiceWorkerRegister />
+        <WebMcpRegister />
       </body>
     </html>
   );

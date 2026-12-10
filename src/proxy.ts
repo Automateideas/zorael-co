@@ -3,6 +3,15 @@ import { updateSession } from "@/lib/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const accept = request.headers.get("accept") ?? "";
+
+  if (
+    pathname === "/" &&
+    accept.includes("text/markdown") &&
+    !accept.includes("text/html")
+  ) {
+    return NextResponse.rewrite(new URL("/llms.txt", request.url));
+  }
 
   // No-op until Supabase is configured, so the site still runs without it.
   if (

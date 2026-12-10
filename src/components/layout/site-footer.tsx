@@ -2,8 +2,6 @@ import Link from "next/link";
 import { SITE } from "@/lib/site";
 import { Monogram } from "./logo";
 import { NewsletterForm } from "@/components/newsletter-form";
-import { link } from "fs";
-
 const footerLinks = [
   {
     title: "Shop",
@@ -19,7 +17,7 @@ const footerLinks = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Journal", href: "/journal" },
-      { label: "Collections", href: "/collections" },
+      { label: "Contact", href: "/contact" },
       { label: "Customer Support", href: "/about#support" },
     ],
   },
@@ -144,13 +142,30 @@ export function SiteFooter() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div className="container-zorael flex flex-col items-center justify-between gap-3 py-6 text-xs text-ivory/45 sm:flex-row">
+        <div className="container-zorael flex flex-col items-center justify-between gap-4 py-6 text-xs text-ivory/45 sm:flex-row">
           <p>
             © {new Date().getFullYear()} Zorael &amp; Co. All rights reserved.
           </p>
-          <p className="tracking-[0.16em] text-ivory/40">
-            LUXURY IN EVERY DETAIL
-          </p>
+          <nav className="flex gap-4" aria-label="Legal">
+            <Link
+              href="/terms"
+              className="text-ivory/45 transition-colors hover:text-ivory/70"
+            >
+              Terms
+            </Link>
+            <Link
+              href="/privacy"
+              className="text-ivory/45 transition-colors hover:text-ivory/70"
+            >
+              Privacy
+            </Link>
+            <a
+              href="mailto:hello@zoraelandco.com"
+              className="text-ivory/45 transition-colors hover:text-ivory/70"
+            >
+              hello@zoraelandco.com
+            </a>
+          </nav>
           <p className="text-ivory/40">
             Developed by{" "}
             <a
